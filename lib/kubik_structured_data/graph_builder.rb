@@ -34,6 +34,12 @@ module KubikStructuredData
         return %(<script type="application/ld+json">#{JSON.generate(node)}</script>).html_safe
       end
 
+      if defined?(SchemaDotOrg::SchemaType) && node.is_a?(SchemaDotOrg::SchemaType)
+        return node.to_s.html_safe if node.respond_to?(:to_json_ld)
+
+        return %(<script type="application/ld+json">#{node.to_json(as_root: true)}</script>).html_safe
+      end
+
       node.to_s
     end
 
