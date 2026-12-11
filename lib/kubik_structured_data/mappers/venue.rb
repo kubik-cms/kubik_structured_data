@@ -9,24 +9,24 @@ module KubikStructuredData
         "hotel" => Types::LodgingBusiness
       }.freeze
 
+      SUBTYPE_TYPE_CLASSES = {
+        "campsite" => Types::Campground,
+        "motorhome" => Types::LodgingBusiness
+      }.freeze
+
       def build
         type_class.new(venue_attributes)
       end
 
       private
 
-      def venue_schema_type
-        if @record.try(:subtype).present?
-          "TouristAttraction"
-        else
-          @record.venue_type.to_s
-        end
-      end
-
       def type_class
-        return Types::TouristAttraction if venue_schema_type == "TouristAttraction"
+        subtype = @record.try(:subtype).presence
+        if subtype
+          return SUBTYPE_TYPE_CLASSES.fetch(subtype.to_s, Types::TouristAttraction)
+        end
 
-        VENUE_TYPE_CLASSES.fetch(venue_schema_type, Types::TouristAttraction)
+        VENUE_TYPE_CLASSES.fetch(@record.venue_type.to_s, Types::TouristAttraction)
       end
 
       def venue_attributes
